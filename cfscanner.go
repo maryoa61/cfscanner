@@ -2,7 +2,6 @@
 package main
 
 import (
-    "bufio"
     "context"
     "crypto/tls"
     "encoding/csv"
@@ -119,12 +118,10 @@ func fetchCIDRs(url string) ([]string, error) {
     return out, nil
 }
 
-// randomIPGenerator collects all IPs into memory, shuffles them, and limits to MaxIPs
 func randomIPGenerator(ctx context.Context, cidrs []string, out chan<- string, maxIPs int) {
     defer close(out)
     var allIPs []string
     
-    // Collect all IPs (requires some RAM, GitHub Runners have 7GB, so it's perfectly fine)
     for _, cidr := range cidrs {
         prefix, err := netip.ParsePrefix(cidr)
         if err != nil { continue }
@@ -135,12 +132,10 @@ func randomIPGenerator(ctx context.Context, cidrs []string, out chan<- string, m
         }
     }
 
-    // Shuffle the slice randomly
     rand.Shuffle(len(allIPs), func(i, j int) {
         allIPs[i], allIPs[j] = allIPs[j], allIPs[i]
     })
 
-    // Cap to MaxIPs to prevent the scan from taking too long
     if maxIPs > 0 && len(allIPs) > maxIPs {
         allIPs = allIPs[:maxIPs]
     }
@@ -269,7 +264,6 @@ func main() {
         go worker(ctx, jobs, results, cfg, &wg, &counter)
     }
     
-    // Use the random generator instead of sequential
     go randomIPGenerator(ctx, cidrs, jobs, cfg.MaxIPs)
 
     collected := make([]ScanResult, 0, 2048)
