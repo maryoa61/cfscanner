@@ -1,2 +1,0 @@
-# cfscanner
-Powered by kaya
