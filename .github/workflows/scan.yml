@@ -1,16 +1,12 @@
 name: Cloudflare IP Scanner
 
-# تنظیم زمان‌بندی: هر روز ساعت ۰۶:۰۰ به وقت جهانی (UTC) اجرا می‌شود
-# (برای اجرای دستی، از بخش Actions در گیت‌هاب استفاده کنید)
 on:
-  schedule:
-    - cron: '0 6 * * *'
-  workflow_dispatch: # این گزینه امکان اجرای دستی را در پنل گیت‌هاب فراهم می‌کند
+  workflow_dispatch:
 
 jobs:
   scan-cloudflare:
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # جلوگیری از هنگ کردن اکشن
+    timeout-minutes: 10 # اگر بیشتر از ۱۰ دقیقه طول کشید، خودکار لغو می‌شود
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -27,14 +23,14 @@ jobs:
 
       - name: Run Scanner
         run: |
-          # پارامترها را اینجا تنظیم کنید
+          # اکنون فقط 50000 آی‌پی تصادفی اسکن می‌شود که سریع‌تر است
           ./cfscanner \
             -ports 443 \
-            -workers 1000 \
-            -tcp-timeout 800 \
-            -rtt-samples 3 \
-            -top 20 \
-            -speed-bytes 1000000 \
+            -workers 800 \
+            -tcp-timeout 700 \
+            -rtt-samples 1 \
+            -top 15 \
+            -max-ips 50000 \
             -format json \
             -out results.json
 
@@ -43,4 +39,4 @@ jobs:
         with:
           name: cloudflare-best-ips
           path: results.json
-          retention-days: 14 # فایل خروجی ۱۴ روز در گیت‌هاب نگه داشته می‌شود
+          retention-days: 14
